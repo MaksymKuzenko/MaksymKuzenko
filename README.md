@@ -33,18 +33,16 @@ And why stop at "found a bug"?
 
 **Own it** is my part. The agents are fast, but the name on the pull request is mine.
 
-[**See how it works →**](https://github.com/MaksymKuzenko/auto-test-agent)
-
 ## Helping
 
 Volunteers write great software and rarely have a QA team. Now they can borrow mine, and it comes with fixes.
 
-| Project | What I brought | Status |
-|---|---|---|
-| **Storybook** | [Hover styles that went missing on docs pages](https://github.com/storybookjs/storybook/pull/38504) | ![status](https://img.shields.io/github/pulls/detail/state/storybookjs/storybook/38504?label=) |
-| **Storybook** | [Mocked files that broke as soon as they met an enum](https://github.com/storybookjs/storybook/pull/38505) | ![status](https://img.shields.io/github/pulls/detail/state/storybookjs/storybook/38505?label=) |
-| **Mealie** | [Tests for the parser that reads your grandma's recipe](https://github.com/mealie-recipes/mealie/pull/9582) | ![status](https://img.shields.io/github/pulls/detail/state/mealie-recipes/mealie/9582?label=) |
-| **Kestra** | [Five bugs found and reported](https://github.com/kestra-io/kestra/issues?q=is%3Aissue+author%3AMaksymKuzenko), each with a tested fix | Fixes ready, waiting for the team's go |
+| Project | What I brought |
+|---|---|
+| **Storybook** | [Hover styles that went missing on docs pages](https://github.com/storybookjs/storybook/pull/38504) |
+| **Storybook** | [Mocked files that broke as soon as they met an enum](https://github.com/storybookjs/storybook/pull/38505) |
+| **Mealie** | [Tests for the parser that reads your grandma's recipe](https://github.com/mealie-recipes/mealie/pull/9582) |
+| **Kestra** | [Five bugs found and reported](https://github.com/kestra-io/kestra/issues?q=is%3Aissue+author%3AMaksymKuzenko), each with a tested fix |
 
 ## Apparently, I'm writing a book
 
