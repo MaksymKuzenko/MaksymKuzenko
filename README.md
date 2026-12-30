@@ -42,10 +42,7 @@ Lately: Storybook, Mealie and Kestra.
 ## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-writing-a-book-dark.png"><img src="assets/heading-writing-a-book-light.png" alt="Apparently, I'm writing a book" width="450"></picture>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/qa-is-not-dead-dark.png">
-    <img src="assets/qa-is-not-dead-light.png" alt="QA Is Not Dead! Testing in the AI era" width="320">
-  </picture>
+  <picture><img src="assets/qa-is-not-dead-cover.jpg" alt="Book cover: QA Is Not Dead! Testing in the AI era, by Max Kuzenko. A giant ant towers over a woman who kneels at the edge of a neon grid with a deep hole." width="360"></picture>
 </p>
 
 > QA engineers have trust issues.
