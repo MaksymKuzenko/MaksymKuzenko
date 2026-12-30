@@ -6,7 +6,7 @@
 
 My LinkedIn says *AI Automation of AI Agents*. Yes, it's as recursive as it sounds.
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-day-job-dark.png"><img src="assets/heading-day-job-light.png" alt="It started at my day job" width="370"></picture>
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-day-job-dark.png"><img src="assets/heading-day-job-light.png" alt="It started at my day job" width="400"></picture>
 
 A developer moves a ticket to QA. That's where my automation kicks in.
 
