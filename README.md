@@ -1,4 +1,4 @@
-# Hi, I'm Max 👋
+# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-hi-im-max-dark.png"><img src="assets/heading-hi-im-max-light.png" alt="Hi, I'm Max" width="480"></picture>
 
 *Testing with punk rock energy.*
 
@@ -6,7 +6,7 @@
 
 My LinkedIn says *AI Automation of AI Agents*. Yes, it's as recursive as it sounds.
 
-## It started at my day job
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-day-job-dark.png"><img src="assets/heading-day-job-light.png" alt="It started at my day job" width="470"></picture>
 
 A developer moves a ticket to QA. That's where my automation kicks in.
 
@@ -21,7 +21,7 @@ I verify that what's been built matches what's been requested and that the tests
 | **Keep CI healthy** | Nightly failure triage, live reproduction, flaky test investigation, and test healing. |
 | **Chase the bugs** | Jira reporting, root cause analysis, and occasional bug fixes. |
 
-## Then I took it open source
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-open-source-dark.png"><img src="assets/heading-open-source-light.png" alt="Then I took it open source" width="500"></picture>
 
 What started as a collection of specialized agents at work became a personal experiment. Could I build **one QA agent that works across different projects** while helping the open-source community?
 
@@ -33,13 +33,13 @@ And why stop at "found a bug"?
 
 **Own it** is my part. The agents are fast, but the name on the pull request is mine.
 
-## Helping
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-helping-dark.png"><img src="assets/heading-helping-light.png" alt="Helping" width="200"></picture>
 
 Volunteers write great software and rarely have a QA team. Now they can borrow mine, and it comes with fixes.
 
 Lately: Storybook, Mealie and Kestra.
 
-## Apparently, I'm writing a book
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-writing-a-book-dark.png"><img src="assets/heading-writing-a-book-light.png" alt="Apparently, I'm writing a book" width="500"></picture>
 
 <p align="center">
   <picture>
@@ -54,7 +54,7 @@ That's how chapter one opens. Ten chapters on testing AI, living with answers th
 
 **Status:** in progress. QA is still alive. So is the author.
 
-## Experience
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-experience-dark.png"><img src="assets/heading-experience-light.png" alt="Experience" width="280"></picture>
 
 <table>
   <tr><td>2024 – now</td><td><b>Optro</b></td><td>Software Engineer in Test, now with agents</td></tr>
@@ -67,7 +67,7 @@ That's how chapter one opens. Ten chapters on testing AI, living with answers th
 **Testing:** Playwright, Cypress, Selenium, QUnit, Vitest, Mocha, pytest, Stryker, API and contract testing, Jenkins<br>
 **AI:** agents, evals, Claude API, Claude Code
 
-## Need help with testing, a flaky suite, or your first QA agent?
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-need-help-dark.png"><img src="assets/heading-need-help-light.png" alt="Need help with testing, a flaky suite, or your first QA agent?" width="460"></picture>
 
 [Message me on LinkedIn](https://www.linkedin.com/in/maksymkuzenko). If you run an open-source project and nobody has time for the tests, that's exactly the message I'd like to get.
 
