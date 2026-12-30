@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My last year on GitHub</title>
+<meta name="description" content="A city at night: every day of my last year on GitHub is a building.">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#050818;color:#cfe6ff;font:15px/1.5 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px 0}
+header,footer{width:min(1400px,94vw);margin:0 auto}h1{font-size:20px;margin:0;font-weight:600}p{margin:2px 0 0;color:#8fa9cc}a{color:#ff4fd8}
+#scroll{overflow-x:auto;width:min(1400px,94vw);margin:0 auto;border-radius:16px}
+#stage{position:relative;min-width:860px}#stage>svg{display:block;width:100%;height:auto}
+.d{cursor:pointer}.d>g>path{transition:filter .12s}.d.on{filter:brightness(1.75) drop-shadow(0 0 4px var(--neon))}
+#stage .n,#stage .t,#stage .c{pointer-events:none}
+#tip{position:absolute;transform:translate(-50%,-100%);margin-top:-12px;padding:6px 11px;border:1px solid var(--neon);border-radius:7px;background:#0a0d22f2;box-shadow:0 0 16px color-mix(in srgb,var(--neon) 55%,transparent);white-space:nowrap;pointer-events:none;text-align:center;line-height:1.3;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}#tip b{display:block;color:var(--neon);font-weight:600;text-shadow:0 0 8px color-mix(in srgb,var(--neon) 60%,transparent)}#tip span{color:#eaf4ff;font-size:14px}
+</style></head><body>
+<header><h1>My last year on GitHub</h1><p>Every day is a building. Point at one, or tap it.</p></header>
+<div id="scroll"><div id="stage">{{city}}<div id="tip" role="status"></div></div></div>
+<footer><p><a href="https://github.com/{{user}}">Back to my GitHub profile</a></p></footer>
+<script>
+const stage=document.getElementById("stage"),tip=document.getElementById("tip"),svg=stage.querySelector("svg");let on=null;
+const NEON=[[45,226,230],[70,160,255],[150,120,255],[214,92,255],[255,79,200],[255,95,140],[255,160,92]];
+const neon=x=>{const p=Math.min(Math.max((x-150)/790,0),.9999)*(NEON.length-1),i=Math.floor(p);return`rgb(${NEON[i].map((c,k)=>Math.round(c+(NEON[i+1][k]-c)*(p-i)))})`};
+function show(b){if(b===on)return;on?.classList.remove("on");on=b;tip.classList.toggle("on",!!b);if(!b)return;b.classList.add("on");stage.style.setProperty("--neon",neon(+b.dataset.x));
+ const k=svg.clientWidth/1000,day=document.createElement("b"),n=document.createElement("span");day.textContent=b.dataset.day;n.textContent=b.dataset.n;tip.replaceChildren(day,n);
+ const half=tip.offsetWidth/2+6;tip.style.left=Math.min(Math.max(b.dataset.x*k,half),svg.clientWidth-half)+"px";tip.style.top=b.dataset.y*k+"px"}
+svg.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")show(e.target.closest(".d"))});
+svg.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")show(null)});
+svg.addEventListener("click",e=>show(e.target.closest(".d")));
+addEventListener("resize",()=>show(null));
+const s=document.getElementById("scroll");s.scrollLeft=s.scrollWidth;
+</script></body></html>

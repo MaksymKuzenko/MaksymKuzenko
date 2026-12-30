@@ -5,8 +5,7 @@ on:
     - cron: "23 13 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency: city
 
@@ -14,15 +13,34 @@ jobs:
   draw:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Draw the city
-        run: python3 city/city.py "$GITHUB_REPOSITORY_OWNER" assets/city.svg
+      - name: Draw the picture and the page
+        run: python3 city/city.py "$GITHUB_REPOSITORY_OWNER" assets/city.svg site/index.html
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - name: Save it if something changed
+      - name: Save the picture if something changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/city.svg
           git diff --cached --quiet || (git commit -m "A new day in the city" && git push)
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+  page:
+    needs: draw
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,6 +1,8 @@
 """Draws my last year on GitHub as a city at night: every day is a building, and busy days are higher.
 
-    GITHUB_TOKEN=... python city/city.py <user> assets/city.svg
+    GITHUB_TOKEN=... python city/city.py <user> assets/city.svg site/index.html
+
+The first file is the picture for the profile, the second one is a page where each building shows its day.
 
 A job runs it once a day (.github/workflows/city.yml). It needs only Python. The same data gives the same picture.
 The idea of the city is by George Kobaidze: https://github.com/georgekobaidze
@@ -23,14 +25,30 @@ WIDTH, HEIGHT, HORIZON = 1000, 404, 200
 Point = tuple[float, float]
 Box = tuple[float, float, float, float]  # left, top, right, bottom
 
-PINK, BLUE, GREEN, RED, VIOLET = "#ff4fd8", "#35c8ff", "#3dffa2", "#ff4a5e", "#b78bff"
+PINK, BLUE, GREEN, RED, VIOLET, AQUA, ROSE = range(7)
+NEON = ("#ff4fd8", "#35c8ff", "#3dffa2", "#ff4a5e", "#b78bff", "#2de2e6", "#ff86b8")
 ROOFS = ("#0f5c8f", "#0a8fd0", "#00c2ff", "#7df3ff")
-MAIN_SIGN = ("QA IS NOT DEAD", PINK, "tube", 14)
+MAIN_SIGN = (("QA IS NOT DEAD",), PINK, "tube", 14)
 # Three signs are on at a time: one on the left, one in the middle, one on the right. Then the next three.
+# Each week every sign goes on to its next words and all colors move on by one. The lists have different lengths,
+# so the same mix comes back only after a long time.
+FIRST_WEEK = datetime.date(2026, 12, 27)
 TURNS = (
-    (("Trust issues", BLUE, "script", 13), ("PROVE IT", GREEN, "tube", 9.5), ("200 OK", RED, "tube", 10)),
-    (("FLAKY", RED, "tall", 9), ("Own it", VIOLET, "script", 14), ("SHIPPED", BLUE, "tube", 9.5)),
-    (("Punk rock", VIOLET, "script", 14), ("OPEN SOURCE", BLUE, "tube", 9), ("STILL ALIVE", GREEN, "tube", 9.5)),
+    (
+        (("Trust issues", "Question authority", "Volunteered"), BLUE, "script", 13),
+        (("PROVE IT", "TEST THEM"), GREEN, "tube", 9.5),
+        (("200 OK", "COMMITTED", "REPRODUCED"), RED, "tube", 9.5),
+    ),
+    (
+        (("FLAKY", "DEBUG", "HONEST"), RED, "tall", 9),
+        (("Own it", "Helping", "Find the bug", "Write tests"), VIOLET, "script", 14),
+        (("SHIPPED", "FIXED", "TESTED", "REVIEWED"), BLUE, "tube", 9.5),
+    ),
+    (
+        (("Punk rock", "Chase the bugs", "Remove the fix"), VIOLET, "script", 14),
+        (("OPEN SOURCE", "FIND THE GAPS"), BLUE, "tube", 9),
+        (("STILL ALIVE", "RECURSIVE", "IN PROGRESS"), GREEN, "tube", 9.5),
+    ),
 )
 # color, height, seconds for one flight, where it is at the start (0 to 1), direction
 CARS = (
@@ -98,6 +116,11 @@ def letters(font: dict, text: str, x: float, y: float, px: float, space: float) 
     return "".join(out)
 
 
+def week_of(date: str) -> int:
+    """The number of the week for the words on the signs. A new one starts on Sunday."""
+    return (datetime.date.fromisoformat(date) - FIRST_WEEK).days // 7
+
+
 def tower(day: dict, week: int, busiest: int) -> tuple[str, Point]:
     """One building, and the middle of its roof."""
     chance, level = random.Random(day["date"]), math.sqrt(day["contributionCount"] / busiest)
@@ -131,9 +154,10 @@ def tower(day: dict, week: int, busiest: int) -> tuple[str, Point]:
     return out, at(0.5, 0.5, height)
 
 
-def sign(font: dict, name: str, words: tuple, roof: Point) -> tuple[str, Box]:
+def sign(font: dict, name: str, words: tuple, roof: Point, week: int = 0) -> tuple[str, Box]:
     """One neon sign on a roof, and the space it takes."""
-    text, color, kind, px = words
+    texts, color, kind, px = words
+    text, color = texts[week % len(texts)], NEON[(color + week) % len(NEON)]
     glyphs = font["script" if kind == "script" else "tube"]
     x, y = roof
     if kind == "tall":  # one letter below the other
@@ -167,7 +191,7 @@ def sign(font: dict, name: str, words: tuple, roof: Point) -> tuple[str, Box]:
     return svg, (x - wide / 2, top, x + wide / 2, y)
 
 
-def signs(font: dict, towers: list[tuple[int, str, Point]]) -> tuple[str, list[list[Box]]]:
+def signs(font: dict, towers: list[tuple[int, str, Point]], week: int = 0) -> tuple[str, list[list[Box]]]:
     """The main sign goes on the highest tower near the middle. The small ones go on the highest towers on the left,
     in the middle and on the right, never next to a tower that had one. A sign without a good place stays away."""
 
@@ -179,7 +203,7 @@ def signs(font: dict, towers: list[tuple[int, str, Point]]) -> tuple[str, list[l
     central = [one for one in towers if third <= one[2][0] < 2 * third] or towers
     if not central:
         return "", []
-    svg, main_box = sign(font, "s", MAIN_SIGN, central[0][2])
+    svg, main_box = sign(font, "s", MAIN_SIGN, central[0][2], week)
     out, boxes, used = [f'<g class="n">{svg}</g>'], [], [central[0][2][0]]
     for turn, words in enumerate(TURNS):
         group, taken = [], [main_box]
@@ -187,7 +211,7 @@ def signs(font: dict, towers: list[tuple[int, str, Point]]) -> tuple[str, list[l
             for _, _, roof in towers:
                 if not side * third <= roof[0] < (side + 1) * third or any(abs(roof[0] - x) < 25 for x in used):
                     continue
-                svg, box = sign(font, f"s{turn}{side}", one, roof)
+                svg, box = sign(font, f"s{turn}{side}", one, roof, week)
                 if not any(meet(box, other) for other in taken):
                     group.append(svg)
                     taken.append(box)
@@ -224,7 +248,7 @@ def background() -> str:
         f'<path d="M-1 -2.6l5 .5l3 1.9h-9z" fill="{color}" opacity=".55"/>'
         f'<rect x="-8" y="3.4" width="19" height="1.5" rx=".7" fill="{color}"/>'
         '<circle cx="12.5" cy="1.8" r="1.1" fill="#fff"/></g></g>'
-        for color, y, flight, start, way in CARS
+        for color, y, flight, start, way in ((NEON[car[0]], *car[1:]) for car in CARS)
     )
     return (
         f'<rect width="{WIDTH}" height="{HORIZON + 1}" fill="url(#sky)"/>'
@@ -236,8 +260,17 @@ def background() -> str:
     )
 
 
-def city(weeks: list[list[dict]], font: dict) -> str:
-    """The whole picture."""
+def labelled(building: str, day: dict, roof: Point) -> str:
+    """The building with what the page shows when somebody points at it."""
+    date, count = datetime.date.fromisoformat(day["date"]), day["contributionCount"]
+    return (
+        f'<g class="d" data-x="{roof[0]:.1f}" data-y="{roof[1]:.1f}" data-day="{date:%a, %b} {date.day}" '
+        f'data-n="{count} contribution{"" if count == 1 else "s"}">{building}</g>'
+    )
+
+
+def city(weeks: list[list[dict]], font: dict, labels: bool = False) -> str:
+    """The whole picture. With labels for the page, where the buildings react to the mouse."""
     days = [(day["weekday"], week, day) for week, days in enumerate(weeks) for day in days]
     busiest = max((day["contributionCount"] for _, _, day in days), default=0)
     if not busiest:
@@ -247,6 +280,8 @@ def city(weeks: list[list[dict]], font: dict) -> str:
         if day["contributionCount"]:
             svg, roof = tower(day, week, busiest)
             towers.append((day["contributionCount"], day["date"], roof))
+            if labels:
+                svg = labelled(svg, day, roof)
         else:
             lot = [ground(week + a, row + b) for a, b in ((0.1, 0.1), (0.9, 0.1), (0.9, 0.9), (0.1, 0.9))]
             svg = f'<path d="{area(*lot)}" fill="#0f1d3a"/>'
@@ -262,6 +297,8 @@ def city(weeks: list[list[dict]], font: dict) -> str:
         colors = "".join(f'<stop offset="{at}" stop-color="{color}"/>' for at, color in stops)
         return f'<linearGradient id="{name}" x2="0" y2="1">{colors}</linearGradient>'
 
+    # on the page this would be a second label at the mouse
+    title = "" if labels else "<title>My last year on GitHub as a city: every day is a building</title>"
     shades = (
         shade("sky", (0, "#050818"), (0.5, "#0b1738"), (0.8, "#43185f"), (1, "#c02a86"))
         + shade("gr", (0, "#150f33"), (0.22, "#0a1026"), (1, "#070b1a"))
@@ -270,20 +307,31 @@ def city(weeks: list[list[dict]], font: dict) -> str:
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" role="img">'
-        f"<title>My last year on GitHub as a city: every day is a building</title><style>{STYLE}</style><defs>{shades}"
+        f"{title}<style>{STYLE}</style><defs>{shades}"
         f'<clipPath id="k"><rect width="{WIDTH}" height="{HEIGHT}" rx="16"/></clipPath>'
         '<mask id="mo"><rect width="1000" height="200" fill="#fff"/><circle cx="131" cy="50" r="21"/></mask>'
         '<filter id="h" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="2.6"/></filter>'
         "</defs>"
         f'<g clip-path="url(#k)">{background()}{"".join(buildings)}<g fill="#8fc4f0">{"".join(months)}</g>'
-        f"{signs(font, towers)[0]}</g></svg>\n"
+        f"{signs(font, towers, week_of(days[-1][2]['date']))[0]}</g></svg>\n"
     )
 
 
+def main(user: str, picture: str, page: str) -> None:
+    here = Path(__file__).parent
+    font = json.loads((here / "glyphs.json").read_text(encoding="utf-8"))
+    weeks = calendar(user, os.environ["GITHUB_TOKEN"])
+    template = (here / "page.html").read_text(encoding="utf-8")
+    for file, text in (
+        (Path(picture), city(weeks, font)),
+        (Path(page), template.replace("{{city}}", city(weeks, font, labels=True)).replace("{{user}}", user)),
+    ):
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(text, encoding="utf-8")
+        print(f"saved {file}, {len(text) // 1024} KB")
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 4:
         sys.exit(__doc__)
-    outlines = json.loads((Path(__file__).parent / "glyphs.json").read_text(encoding="utf-8"))
-    picture = city(calendar(sys.argv[1], os.environ["GITHUB_TOKEN"]), outlines)
-    Path(sys.argv[2]).write_text(picture, encoding="utf-8")
-    print(f"saved {sys.argv[2]}, {len(picture) // 1024} KB")
+    main(*sys.argv[1:])
