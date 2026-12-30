@@ -1,4 +1,4 @@
-# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-hi-im-max-dark.png"><img src="assets/heading-hi-im-max-light.png" alt="Hi, I'm Max" width="360"></picture>
+# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-hi-im-max-dark.png"><img src="assets/heading-hi-im-max-light.png" alt="Hi, I'm Max" width="340"></picture>
 
 *Testing with punk rock energy.*
 
