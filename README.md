@@ -74,7 +74,7 @@ That's how chapter one opens. Ten chapters on testing AI, living with answers th
 *Question authority. Especially if it returns 200 OK.*
 
 <p align="center">
-  <img src="assets/city.svg" alt="My last year on GitHub as a city at night. Every day is a building, busy days are higher. The main neon sign says: QA is not dead." width="830">
+  <picture><img src="assets/city.svg" alt="My last year on GitHub as a city at night. Every day is a building, busy days are higher. The main neon sign says: QA is not dead." width="830"></picture>
 </p>
 
 <p align="center"><sub>My last year on GitHub. Every day is a building.</sub></p>
