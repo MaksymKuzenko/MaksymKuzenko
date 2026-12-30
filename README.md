@@ -72,3 +72,9 @@ That's how chapter one opens. Ten chapters on testing AI, living with answers th
 [Message me on LinkedIn](https://www.linkedin.com/in/maksymkuzenko). If you run an open-source project and nobody has time for the tests, that's exactly the message I'd like to get.
 
 *Question authority. Especially if it returns 200 OK.*
+
+<p align="center">
+  <img src="assets/city.svg" alt="My last year on GitHub as a city at night. Every day is a building, busy days are higher. The main neon sign says: QA is not dead." width="830">
+</p>
+
+<p align="center"><sub>My last year on GitHub. Every day is a building.</sub></p>
