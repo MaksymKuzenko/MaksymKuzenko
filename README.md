@@ -58,9 +58,12 @@ That's how chapter one opens. Ten chapters on testing AI, living with answers th
 
 <table>
   <tr><td>2024 – now</td><td><b>Optro</b></td><td>Software Engineer in Test, now with agents</td></tr>
-  <tr><td>2021 – 2024</td><td><b>Unanet</b></td><td>Senior SDET</td></tr>
-  <tr><td>2016 – 2021</td><td><b>Provectus</b></td><td>From QA engineer to senior, with tech lead duties</td></tr>
-  <tr><td>2013 – 2016</td><td><b>HYS Enterprise, RingCentral</b></td><td>Phones, mobile operators, and a lot of regression</td></tr>
+  <tr><td>2021 – 2024</td><td><b>Unanet</b></td><td>Senior SDET. Built a Cypress framework almost from scratch for a CRM</td></tr>
+  <tr><td>2020 – 2021</td><td><b>Corcentric</b>, with Provectus</td><td>Test automation. About 350 end-to-end tests in the first half year</td></tr>
+  <tr><td>2020</td><td><b>Abstract</b></td><td>Version control for designers. My Bug Hunt approach became the project's standard</td></tr>
+  <tr><td>2016 – 2020</td><td><b>ModelN</b>, with Provectus</td><td>From QA engineer to automation, with tech lead duties</td></tr>
+  <tr><td>2014 – 2016</td><td><b>Youfone</b>, with HYS Enterprise</td><td>A mobile operator: web, iOS, Android, and the databases behind them</td></tr>
+  <tr><td>2013 – 2014</td><td><b>RingCentral</b></td><td>Internet phones, and a lot of regression</td></tr>
 </table>
 
 **Languages:** TypeScript, JavaScript, Python, Java<br>
