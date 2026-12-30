@@ -37,27 +37,12 @@ And why stop at "found a bug"?
 
 Volunteers write great software and rarely have a QA team. Now they can borrow mine, and it comes with fixes.
 
-<p align="center">
-  <a href="https://github.com/search?q=author%3AMaksymKuzenko%20is%3Apr%20-user%3AMaksymKuzenko&type=pullrequests"><img src="assets/board.svg" alt="Found and posted: 6 bugs, 5 test gaps. Fixed or covered: 8 bugs, 4 test gaps. Merged: 2 bugs, 1 test gap." width="830"></a>
-</p>
-
-<p align="center"><sub>Every fix comes with automated tests. Some of the bugs were reported by others.</sub></p>
-
-Some of my favorites:
-
-- [Mocked files that broke as soon as they met an enum](https://github.com/storybookjs/storybook/pull/38505)
-- [Inline code that fell apart over several lines](https://github.com/storybookjs/storybook/pull/38506)
-- [Tests for the parser that reads your grandma's recipe](https://github.com/mealie-recipes/mealie/pull/9582)
-
-<p align="center"><b>Open-source projects I help</b></p>
-
-<p align="center">
-  <a href="https://github.com/storybookjs/storybook/pulls?q=is%3Apr+author%3AMaksymKuzenko"><img src="https://github.com/storybookjs.png?size=96" alt="Storybook" title="Storybook" width="56"></a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/mealie-recipes/mealie/pulls?q=is%3Apr+author%3AMaksymKuzenko"><img src="https://github.com/mealie-recipes.png?size=96" alt="Mealie" title="Mealie" width="56"></a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/kestra-io/kestra/issues?q=author%3AMaksymKuzenko"><img src="https://github.com/kestra-io.png?size=96" alt="Kestra" title="Kestra" width="56"></a>
-</p>
+| Project | What I brought |
+|---|---|
+| **Storybook** | [Hover styles that went missing on docs pages](https://github.com/storybookjs/storybook/pull/38504) |
+| **Storybook** | [Mocked files that broke as soon as they met an enum](https://github.com/storybookjs/storybook/pull/38505) |
+| **Mealie** | [Tests for the parser that reads your grandma's recipe](https://github.com/mealie-recipes/mealie/pull/9582) |
+| **Kestra** | [Five bugs found and reported](https://github.com/kestra-io/kestra/issues?q=is%3Aissue+author%3AMaksymKuzenko), each with a tested fix |
 
 ## Apparently, I'm writing a book
 
