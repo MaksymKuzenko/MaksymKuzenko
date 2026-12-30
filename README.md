@@ -21,7 +21,7 @@ I verify that what's been built matches what's been requested and that the tests
 | **Keep CI healthy** | Nightly failure triage, live reproduction, flaky test investigation, and test healing. |
 | **Chase the bugs** | Jira reporting, root cause analysis, and occasional bug fixes. |
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-open-source-dark.png"><img src="assets/heading-open-source-light.png" alt="Then I took it open source" width="500"></picture>
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-open-source-dark.png"><img src="assets/heading-open-source-light.png" alt="Then I took it open source" width="450"></picture>
 
 What started as a collection of specialized agents at work became a personal experiment. Could I build **one QA agent that works across different projects** while helping the open-source community?
 
@@ -33,13 +33,13 @@ And why stop at "found a bug"?
 
 **Own it** is my part. The agents are fast, but the name on the pull request is mine.
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-helping-dark.png"><img src="assets/heading-helping-light.png" alt="Helping" width="200"></picture>
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-helping-dark.png"><img src="assets/heading-helping-light.png" alt="Helping" width="180"></picture>
 
 Volunteers write great software and rarely have a QA team. Now they can borrow mine, and it comes with fixes.
 
 Lately: Storybook, Mealie and Kestra.
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-writing-a-book-dark.png"><img src="assets/heading-writing-a-book-light.png" alt="Apparently, I'm writing a book" width="500"></picture>
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-writing-a-book-dark.png"><img src="assets/heading-writing-a-book-light.png" alt="Apparently, I'm writing a book" width="450"></picture>
 
 <p align="center">
   <picture>
@@ -67,7 +67,7 @@ That's how chapter one opens. Ten chapters on testing AI, living with answers th
 **Testing:** Playwright, Cypress, Selenium, QUnit, Vitest, Mocha, pytest, Stryker, API and contract testing, Jenkins<br>
 **AI:** agents, evals, Claude API, Claude Code
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-need-help-dark.png"><img src="assets/heading-need-help-light.png" alt="Need help with testing, a flaky suite, or your first QA agent?" width="460"></picture>
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-need-help-dark.png"><img src="assets/heading-need-help-light.png" alt="Need help with testing, a flaky suite, or your first QA agent?" width="410"></picture>
 
 [Message me on LinkedIn](https://www.linkedin.com/in/maksymkuzenko). If you run an open-source project and nobody has time for the tests, that's exactly the message I'd like to get.
 
