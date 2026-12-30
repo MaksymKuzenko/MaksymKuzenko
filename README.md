@@ -37,12 +37,7 @@ And why stop at "found a bug"?
 
 Volunteers write great software and rarely have a QA team. Now they can borrow mine, and it comes with fixes.
 
-| Project | What I brought |
-|---|---|
-| **Storybook** | [Hover styles that went missing on docs pages](https://github.com/storybookjs/storybook/pull/38504) |
-| **Storybook** | [Mocked files that broke as soon as they met an enum](https://github.com/storybookjs/storybook/pull/38505) |
-| **Mealie** | [Tests for the parser that reads your grandma's recipe](https://github.com/mealie-recipes/mealie/pull/9582) |
-| **Kestra** | [Five bugs found and reported](https://github.com/kestra-io/kestra/issues?q=is%3Aissue+author%3AMaksymKuzenko), each with a tested fix |
+Lately: Storybook, Mealie and Kestra.
 
 ## Apparently, I'm writing a book
 
