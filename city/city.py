@@ -18,7 +18,6 @@ import json
 import math
 import os
 import random
-import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -53,24 +52,33 @@ TURNS = (
     ),
 )
 # The cars fly behind the city, along the same grid, and higher than its highest tower: never over or between buildings.
-# model, main color, row of the grid (-1 is the first one behind the city), height, seconds for one flight,
+# model, row of the grid (-1 is the first one behind the city), height, seconds for one flight,
 # start (0 to 1), direction. Cars in one lane have the same speed and direction, so no two cars ever touch.
+# For the guests the time is one round of their lane, and the start is the second when they come.
 CARS = (
-    ("spinner", "#33507f", -5, 177, 30, 0.42, 1),
-    ("spinner", "#5a3a86", -4, 173, 33, 0.38, -1),
-    ("spinner", "#27666f", -4, 173, 33, 0.88, -1),
-    ("delorean", "#c3ccd8", -3, 169, 85, 0, 1),
-    ("cab", "#3b6d8c", -4, 145, 27, 0.20, 1),
-    ("spinner", "#33507f", -3, 141, 36, 0.66, -1),
-    ("cab", "#8c4168", -2, 136, 39, 0.10, 1),
-    ("cab", "#5c5596", -2, 136, 39, 0.58, 1),
+    ("sedan", -5, 177, 30, 0.42, 1),
+    ("sedan", -5, 177, 30, 0.86, 1),
+    ("sedan", -4, 173, 33, 0.38, -1),
+    ("spinner", -4, 173, 33, 0.88, -1),
+    ("gto", -3, 169, 85, 3, 1),
+    ("esprit", -3, 169, 85, 31, 1),
+    ("delorean", -3, 169, 85, 59, 1),
+    ("sedan", -4, 145, 27, 0.20, 1),
+    ("pod", -4, 145, 27, 0.66, 1),
+    ("sedan", -3, 141, 36, 0.66, -1),
+    ("cab", -2, 136, 39, 0.10, 1),
+    ("coupe", -2, 136, 39, 0.58, 1),
 )
-HAZE, FAR = "#2a2a58", 0.48  # the cars are mixed with this color, so that they don't take the eye from the city
-RARE, FIRST = "delorean", 9  # comes once in its 85 seconds, for the first time after 9, and crosses in 17
+GUESTS = (
+    "gto",
+    "esprit",
+    "delorean",
+)  # they share a lane: each one crosses in a fifth of the round, then waits outside
 FLIGHT = (-11, 62)  # the weeks where a flight starts and ends, both outside of the picture
 # Each part of a car is its outline from the back to the front, seen from the side: (length, height, half of the width).
-# The part gets a top along this outline and the side that we see. The colors of the top go from the back to the front.
-GLASS, DARK, NIGHT = "#8fd3ea", "#141b33", "#0a0f22"
+# The part gets a top along this outline and the side that we see.
+# Only its edges are drawn, as blue lines.
+BODY, CABIN, WHITE, WARM, TAIL = "#2e83d0", "#5bb2eb", "#d3e1ee", "#eaddb9", "#ea475d"
 CAR_PARTS = {
     "spinner": (  # low nose, big glass bubble, heavy tail
         (((-0.85, 1), (-0.88, 3.4), (-0.5, 5), (0.1, 4.4), (0.86, 1.9), (0.9, 0.9), (0.6, 0), (-0.65, 0)), 0.29, 0.21),
@@ -80,10 +88,54 @@ CAR_PARTS = {
         (((-0.88, 0.6), (-0.9, 4), (-0.5, 4.5), (0.42, 4.4), (0.86, 3.7), (0.9, 0.6), (0.7, 0), (-0.7, 0)), 0.29, 0.28),
         (((-0.6, 4.4), (-0.46, 8), (0.14, 8), (0.42, 4.3)), 0.26, 0.2),
     ),
+    "sedan": (  # the usual car: one smooth line, dark glass from the nose to the tail
+        (((-0.9, 1.2), (-0.94, 4.6), (-0.5, 5), (0.3, 4), (0.9, 2.3), (0.93, 1.1), (0.7, 0), (-0.7, 0)), 0.29, 0.26),
+        (((-0.84, 4.8), (-0.26, 7.3), (0.12, 7.1), (0.76, 2.7)), 0.27, 0.18),
+    ),
+    "pod": (  # round and closed, one oval window over the nose
+        (((-0.9, 1.2), (-0.94, 4.4), (-0.5, 5), (0.3, 4.1), (0.92, 2.4), (0.94, 1), (0.7, 0), (-0.7, 0)), 0.29, 0.27),
+        (((-0.86, 4.5), (-0.36, 7.1), (-0.04, 7.1), (0.8, 2.8)), 0.28, 0.2),
+    ),
+    "coupe": (  # a sports car with the light on inside
+        (((-0.9, 1.2), (-0.94, 4.8), (-0.5, 5.1), (0.35, 4.4), (0.9, 3), (0.94, 1), (0.72, 0), (-0.72, 0)), 0.3, 0.28),
+        (((-0.74, 4.9), (-0.26, 7.5), (0.06, 7.4), (0.54, 3.9)), 0.26, 0.19),
+    ),
+    "gto": (  # a classic: long flat hood, upright cabin, long trunk
+        (
+            ((-0.93, 1.2), (-0.97, 4.2), (-0.45, 4.8), (0.3, 4.7), (0.95, 4), (0.97, 1.2), (0.8, 0.3), (-0.8, 0.3)),
+            0.3,
+            0.29,
+        ),
+        (((-0.62, 4.7), (-0.32, 7.9), (0.06, 7.9), (0.3, 4.7)), 0.26, 0.2),
+    ),
+    "esprit": (  # a flat wedge from the eighties
+        (((-0.9, 1), (-0.93, 4.5), (-0.45, 4.8), (0.25, 4), (0.92, 2.1), (0.94, 0.9), (0.7, 0), (-0.7, 0)), 0.29, 0.27),
+        (((-0.82, 4.5), (-0.2, 6.9), (0.06, 6.9), (0.46, 3.5)), 0.25, 0.18),
+    ),
     "delorean": (  # a wedge
         (((-0.9, 1), (-0.92, 3.9), (-0.4, 4.5), (0.3, 3.9), (0.9, 2.2), (0.92, 0.9), (0.7, 0), (-0.7, 0)), 0.29, 0.28),
         (((-0.78, 4), (-0.2, 6.8), (0.06, 6.8), (0.56, 3.4)), 0.25, 0.18),
     ),
+}
+# The lamps in front and at the back: length, height, from and to (across the car), color, size.
+LAMPS = {
+    "spinner": (((0.9, 1.4, -0.17, 0.17, WHITE, 1),), ((-0.88, 2.4, -0.24, 0.24, "#ea5539", 1.4),)),
+    "cab": (((0.9, 2.6, -0.24, 0.24, WHITE, 1.1),), ((-0.9, 2.9, -0.24, 0.24, TAIL, 1.2),)),
+    "sedan": (((0.92, 1.8, -0.23, 0.23, WHITE, 0.8),), ((-0.93, 3.6, -0.25, 0.25, TAIL, 0.8),)),
+    "pod": (((0.93, 1.9, -0.25, 0.25, WARM, 1),), ((-0.93, 3.4, -0.25, 0.25, TAIL, 0.9),)),
+    "coupe": (
+        ((0.93, 2.2, -0.27, -0.13, WARM, 1.3), (0.93, 2.2, 0.13, 0.27, WARM, 1.3)),
+        ((-0.93, 3.6, -0.27, -0.08, TAIL, 1), (-0.93, 3.6, 0.08, 0.27, TAIL, 1)),
+    ),
+    "gto": (  # two lamps above each other on each side
+        tuple((a, h, b, b + 0.1, WHITE, 0.8) for b in (-0.25, 0.17) for a, h in ((0.96, 3.3), (0.97, 2.2))),
+        ((-0.96, 2.9, -0.26, 0.26, TAIL, 0.9),),
+    ),
+    "esprit": (
+        ((0.8, 3.3, -0.25, -0.13, WARM, 1.1), (0.8, 3.3, 0.13, 0.25, WARM, 1.1)),
+        ((-0.92, 3, -0.25, 0.25, TAIL, 1),),
+    ),
+    "delorean": (((0.92, 1.6, -0.24, 0.24, WHITE, 1),), ((-0.92, 2.8, -0.24, 0.24, TAIL, 1.3),)),
 }
 MOON = (168, 88, 56)  # x, y, radius
 STYLE = """
@@ -249,90 +301,76 @@ def signs(font: dict, towers: list[tuple[int, str, Point]], week: int = 0) -> tu
     return "".join(out), boxes
 
 
-def pale(svg: str) -> str:
-    """All colors of the drawing, mixed with the color of the night, as if it were far away in the haze."""
-
-    def mix(found: re.Match) -> str:
-        pairs = zip(bytes.fromhex(found[1]), bytes.fromhex(HAZE[1:]), strict=True)
-        return "#" + "".join(f"{round(own * (1 - FAR) + night * FAR):02x}" for own, night in pairs)
-
-    return re.sub(r"#([0-9a-f]{6})", mix, svg)
-
-
-def car(model: str, color: str, row: int, height: float, flight: float, start: float, way: int) -> str:
-    """A flying car made of flat faces on the same grid as the buildings. It is drawn where its flight starts in the
-    still picture; the animation moves it along the weeks."""
-    here = FLIGHT[0] + start * (FLIGHT[1] - FLIGHT[0])
+def car(model: str, row: int, height: float, flight: float, start: float, way: int) -> str:
+    """A flying car made of blue lines, on the same grid as the buildings. Nothing is filled, only the lamps shine.
+    It is drawn where its flight starts in the still picture; the animation moves it along the weeks."""
+    guest = model in GUESTS
+    here = FLIGHT[0] + (0 if guest else start) * (FLIGHT[1] - FLIGHT[0])
 
     def at(a: float, h: float, b: float) -> Point:
         return ground(here + a * way * 0.95, row + b, height + h)
 
-    def face(fill: str, *points: Point) -> str:
-        return f'<path d="{area(*points)}" fill="{fill}"/>'
+    def bar(a: float, h: float, b: float, b2: float, color: str, size: float, more: str = "") -> str:
+        (x, y), (x2, y2) = at(a, h, b), at(a, h, b2)
+        return f'<path d="M{x:.1f} {y:.1f}L{x2:.1f} {y2:.1f}" stroke="{color}" stroke-width="{size:.1f}"{more}/>'
 
-    def part(outline: tuple, wide: float, narrow: float, side: str, tops: tuple[str, ...]) -> str:
-        """The body gets narrower to the front, the cabin to the top."""
+    def rims(outline: tuple, wide: float, narrow: float) -> list[tuple[float, float, float]]:
+        """The outline with half of the width. The body gets narrower to the front, the cabin to the top."""
         low, high = min(h for _, h in outline), max(h for _, h in outline)
-        cabin = len(outline) == 4
-        half = {
-            (a, h): wide - (wide - narrow) * ((h - low) / (high - low) if cabin else max(a, 0) / 0.9)
+        return [
+            (a, h, wide - (wide - narrow) * ((h - low) / (high - low) if len(outline) == 4 else max(a, 0) / 0.9))
             for a, h in outline
-        }
-        faces = []
-        for ((a, h), (a2, h2)), fill in zip(itertools.pairwise(outline), tops, strict=False):
+        ]
+
+    def edges(rim: list[tuple[float, float, float]]) -> str:
+        """All faces that we see."""
+        faces = area(*(at(*point) for point in rim))
+        for (a, h, b), (a2, h2, b2) in itertools.pairwise(rim):
             # seen from above and from the right: a face that looks to the left and down stays hidden
             if (a2 - a) * 9.8 - (h2 - h) * 0.57 * way > 0:
-                b, b2 = half[a, h], half[a2, h2]
-                faces.append((a * way, face(fill, at(a, h, -b), at(a2, h2, -b2), at(a2, h2, b2), at(a, h, b))))
-        faces.sort()
-        return "".join(one for _, one in faces) + face(side, *(at(a, h, half[a, h]) for a, h in outline))
+                faces += area(at(a, h, -b), at(a2, h2, -b2), at(a2, h2, b2), at(a, h, b))
+        return faces
 
-    def line(points: tuple, b: float, stroke: str, size: float, more: str = "") -> str:
-        way_there = "L".join("{:.1f} {:.1f}".format(*at(a, h, b)) for a, h in points)
-        return f'<path d="M{way_there}" fill="none" stroke="{stroke}" stroke-width="{size}"{more}/>'
+    def between(one: tuple, other: tuple, share: float) -> tuple:
+        return tuple(x + (y - x) * share for x, y in zip(one, other, strict=True))
 
-    def across(a: float, h: float, half: float, stroke: str, size: float, more: str = "") -> str:
-        (x, y), (x2, y2) = at(a, h, -half), at(a, h, half)
-        return f'<path d="M{x:.1f} {y:.1f}L{x2:.1f} {y2:.1f}" stroke="{stroke}" stroke-width="{size}"{more}/>'
-
-    body, cabin = CAR_PARTS[model]
-    if model == "spinner":
-        out = part(*body, NIGHT, (DARK, color, color, color, "#26365f", DARK))
-        out += line(((-0.86, 2.6), (0.1, 2.8), (0.84, 1.5)), 0.28, color, 1.1)
-        out += part(*cabin, GLASS, ("#22304f", "#3d5c86", "#c9f3ff"))
-        out += line(((-0.22, 4.6), (-0.12, 7.3)), 0.19, NIGHT, 0.7)
-        out += across(-0.12, 8, 0.12, "#ff3b52", 1.3, ' class="s"') + across(-0.02, 8, 0.12, "#4aa8ff", 1.1)
-        nose, tail = across(0.9, 1.4, 0.17, "#e6f5ff", 1), across(-0.88, 2.4, 0.24, "#ff5a36", 1.4)
-    elif model == "cab":
-        out = part(*body, color, (DARK, color, color, color, NIGHT, DARK))
-        out += line(((-0.88, 2.5), (0.88, 2.4)), 0.29, NIGHT, 1.2, ' stroke-dasharray="1.6 1.6"')
-        out += part(*cabin, "#1c2747", ("#22304f", color, "#a9e6f7"))
-        out += line(((-0.16, 4.6), (-0.16, 7.8)), 0.23, color, 0.9)
-        out += across(-0.16, 9, 0.13, "#d5ecff", 1.8)
-        nose, tail = across(0.9, 2.6, 0.24, "#e6f5ff", 1.1), across(-0.9, 2.9, 0.24, "#ff4a5e", 1.2)
-    else:
-        out = part(*body, "#8d99ab", (DARK, "#77839a", color, "#e4eaf2", "#4a566d", DARK))
-        out += line(((-0.9, 1.7), (0.9, 1.4)), 0.29, DARK, 1)
-        out += part(*cabin, "#1a2440", ("#56637c", color, "#7fc4dd"))
-        out += "".join(across(a, h, 0.18, DARK, 0.6) for a, h in ((-0.66, 4.8), (-0.52, 5.5), (-0.38, 6.1)))
-        out += line(((-0.05, 3.8), (-0.05, 6.6)), 0.22, color, 0.7)
-        out += line(((-0.88, 4.2), (-0.45, 4.8)), 0.29, "#5fd0ff", 0.9)
-        nose, tail = across(0.92, 1.6, 0.24, "#e6f5ff", 1), across(-0.92, 2.8, 0.24, "#ff3b52", 1.3)
-    out += nose if way > 0 else tail  # we see only the end that points to the right
+    body, cabin = (rims(*part) for part in CAR_PARTS[model])
+    top, name = edges(cabin), f"{model}{way}{start}"
+    if model == "pod":  # its only window is an oval over the nose
+        oval = []
+        for step in range(14):
+            turn = step * math.tau / 14
+            a, h, _ = between(cabin[2], cabin[3], 0.476 + 0.393 * math.cos(turn))
+            oval.append(at(a, h, 0.17 * math.sin(turn)))
+        more = area(*oval)
+    else:  # a post between the side windows
+        foot, head = ((one, other, (-0.1 - one[0]) / (other[0] - one[0])) for one, other in (cabin[::3], cabin[1:3]))
+        more = area(at(*between(*foot)), at(*between(*head)))
+    x, y = at(0, 0, 0)
+    out = (  # the lines of the body end where the cabin stands before them
+        f'<mask id="{name}" maskUnits="userSpaceOnUse" x="{x - 30:.0f}" y="{y - 30:.0f}" width="60" height="50">'
+        f'<path fill="#fff" d="M{x - 30:.0f} {y - 30:.0f}h60v50h-60z"/><path d="{top}"/></mask>'
+        f'<g fill="none" stroke-linejoin="round" stroke-width=".55">'
+        f'<path mask="url(#{name})" stroke="{BODY}" d="{edges(body)}"/><path stroke="{CABIN}" d="{top}{more}"/></g>'
+    )
+    if model == "spinner":  # the police
+        out += bar(-0.12, 8, -0.12, 0.12, "#e53953", 1.1, ' class="s"') + bar(-0.02, 8, -0.12, 0.12, "#4699eb", 1)
+    lamps = LAMPS[model][0 if way > 0 else 1]  # we see only the end that points to the right
+    out += "".join(bar(*lamp[:5], lamp[5] * 2.6, ' opacity=".3"') for lamp in lamps)  # their glow
+    out += "".join(bar(*lamp) for lamp in lamps)
 
     def moved(week: float) -> str:
         (x, y), (x0, y0) = ground(week, 0), ground(here, 0)
         return f"{x - x0:.0f}px,{y - y0:.0f}px"
 
-    drawn = f'<g stroke="#070b1a" stroke-width=".3" stroke-linejoin="round">{out}</g>'
     ends = FLIGHT if way > 0 else FLIGHT[::-1]
     done = start if way > 0 else 1 - start
     kind, delay = "c", -done * flight
-    if model == RARE:
-        kind, delay = "c b", FIRST  # flies in the first fifth of its animation, then waits outside
+    if guest:
+        kind, delay = "c b", start  # flies in the first fifth of its animation, then waits outside
     return (
         f'<g class="{kind}" style="--a:{moved(ends[0])};--b:{moved(ends[1])};animation-duration:{flight}s;'
-        f'animation-delay:{delay:.1f}s">{pale(drawn)}</g>'
+        f'animation-delay:{delay:.1f}s">{out}</g>'
     )
 
 
@@ -343,12 +381,11 @@ def moon(skyline: str) -> str:
     while at < y + r:
         cuts.append(f"M{x - r} {at:.1f}h{2 * r}v{gap:.1f}h-{2 * r}z")
         at, gap = at + max(10.5 - gap * 0.45, 5) + gap, gap + 0.95
-    crater = f'<circle cx="{x - 0.34 * r:.1f}" cy="{y - 0.46 * r:.1f}" r="{0.2 * r:.1f}" fill="#e58fdc" opacity=".35"/>'
     return (
         f'<mask id="mo"><path fill="#fff" d="M0 0h{WIDTH}v{HORIZON}H0z"/><path d="{"".join(cuts)}"/>'
         f'<path d="{skyline}"/></mask>'
         f'<circle cx="{x}" cy="{y}" r="{r * 1.5:.0f}" fill="url(#ha)"/>'
-        f'<g mask="url(#mo)"><circle cx="{x}" cy="{y}" r="{r}" fill="url(#mg)"/>{crater}</g>'
+        f'<g mask="url(#mo)"><circle cx="{x}" cy="{y}" r="{r}" fill="url(#mg)"/></g>'
     )
 
 
