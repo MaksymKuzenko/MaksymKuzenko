@@ -67,7 +67,7 @@ That's how chapter one opens. Ten chapters on testing AI, living with answers th
 **Testing:** Playwright, Cypress, Selenium, QUnit, Vitest, Mocha, pytest, Stryker, API and contract testing, Jenkins<br>
 **AI:** agents, evals, Claude API, Claude Code
 
-## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-need-help-dark.png"><img src="assets/heading-need-help-light.png" alt="Need help with testing, a flaky suite, or your first QA agent?" width="410"></picture>
+## <picture><source media="(prefers-color-scheme: dark)" srcset="assets/heading-need-help-dark.png"><img src="assets/heading-need-help-light.png" alt="Need help? With testing your project or setting your QA agent" width="410"></picture>
 
 [Message me on LinkedIn](https://www.linkedin.com/in/maksymkuzenko). If you run an open-source project and nobody has time for the tests, that's exactly the message I'd like to get.
 
